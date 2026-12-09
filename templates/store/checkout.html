@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout — NovaMart{% endblock %}
+{% block page_id %}checkout{% endblock %}
+
+{% block content %}
+  <div class="section-head" style="margin-bottom:24px;">
+    <h2>Checkout</h2>
+    <a href="{% url 'store:cart_detail' %}" class="btn btn-outline btn-sm">&larr; Back to Cart</a>
+  </div>
+
+  <div class="two-col-layout">
+    <form method="post" class="panel" novalidate>
+      {% csrf_token %}
+      <h3 style="margin:0 0 18px;">Shipping Information</h3>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom:16px;">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="form-label" for="{{ form.full_name.id_for_label }}">Full name</label>
+          {{ form.full_name }}
+          {{ form.full_name.errors }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.email.id_for_label }}">Email</label>
+          {{ form.email }}
+          {{ form.email.errors }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.phone.id_for_label }}">Phone</label>
+          {{ form.phone }}
+          {{ form.phone.errors }}
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="{{ form.address.id_for_label }}">Street address</label>
+          {{ form.address }}
+          {{ form.address.errors }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.city.id_for_label }}">City</label>
+          {{ form.city }}
+          {{ form.city.errors }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.postal_code.id_for_label }}">Postal code</label>
+          {{ form.postal_code }}
+          {{ form.postal_code.errors }}
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="{{ form.country.id_for_label }}">Country</label>
+          {{ form.country }}
+          {{ form.country.errors }}
+        </div>
+      </div>
+
+      <h3 style="margin:12px 0 12px;">Payment Method</h3>
+      <div class="payment-options">
+        {% for choice in form.payment_method %}
+          <label>
+            {{ choice.tag }}
+            <span>{{ choice.choice_label }}</span>
+          </label>
+        {% endfor %}
+        {{ form.payment_method.errors }}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block">
+        Place Order &mdash; ${{ cart_summary.total }}
+      </button>
+    </form>
+
+    <aside class="panel panel-sticky">
+      <h3 style="margin:0 0 16px;">Order Summary ({{ cart_summary.item_count }})</h3>
+
+      <div style="display:grid;gap:12px;margin-bottom:18px;">
+        {% for item in cart_summary.items %}
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <img
+                src="{{ item.product.display_image_url }}"
+                alt="{{ item.product.name }}"
+                style="width:48px;height:40px;object-fit:cover;border-radius:6px;background:var(--surface-alt);"
+              />
+              <div>
+                <div style="font-weight:600;font-size:0.92rem;">{{ item.product.name }}</div>
+                <div style="font-size:0.8rem;color:var(--text-muted);">Qty {{ item.quantity }} &times; ${{ item.product.price }}</div>
+              </div>
+            </div>
+            <strong>${{ item.line_total }}</strong>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <strong>${{ cart_summary.subtotal }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Shipping</span>
+        <strong>{% if cart_summary.shipping == 0 %}Free{% else %}${{ cart_summary.shipping }}{% endif %}</strong>
+      </div>
+      <div class="summary-total">
+        <span>Total</span>
+        <span>${{ cart_summary.total }}</span>
+      </div>
+    </aside>
+  </div>
+{% endblock %}

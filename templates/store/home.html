@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}NovaMart — Shop Curated Goods{% endblock %}
+{% block page_id %}home{% endblock %}
+
+{% block content %}
+  {% if not query and not active_category %}
+    <section class="hero">
+      <div>
+        <span class="hero-eyebrow">Studio Essentials &bull; 2026 Collection</span>
+        <h1>Thoughtful tools for work, sound, and daily carry.</h1>
+        <p>
+          Explore durable audio gear, tactile workspace hardware, and minimalist home staples.
+          Free standard shipping on every order over $75.
+        </p>
+        <div class="hero-cta-group">
+          <a href="#catalog" class="btn btn-primary btn-lg">Browse Catalog</a>
+          <a href="{% url 'store:cart_detail' %}" class="btn btn-outline btn-lg" style="color:#fff;background:transparent;border-color:rgba(255,255,255,0.28);">
+            View Cart ({{ cart_item_count }})
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-highlights">
+        <div class="hero-stat">
+          <strong>Free Shipping</strong>
+          <span>On orders $75+</span>
+        </div>
+        <div class="hero-stat">
+          <strong>Live Stock</strong>
+          <span>Real-time inventory sync</span>
+        </div>
+        <div class="hero-stat">
+          <strong>Instant Checkout</strong>
+          <span>Saved order receipts</span>
+        </div>
+        <div class="hero-stat">
+          <strong>30-Day Returns</strong>
+          <span>Hassle-free exchanges</span>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  <section id="catalog">
+    <div class="catalog-toolbar">
+      <div class="category-pills" role="navigation" aria-label="Categories">
+        <a
+          href="{% url 'store:home' %}{% if query %}?q={{ query|urlencode }}{% endif %}"
+          class="pill {% if not active_category %}active{% endif %}"
+        >
+          All Products
+        </a>
+        {% for cat in categories %}
+          <a
+            href="?category={{ cat.slug }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}"
+            class="pill {% if active_category and active_category.id == cat.id %}active{% endif %}"
+          >
+            {{ cat.name }}
+          </a>
+        {% endfor %}
+      </div>
+
+      <form method="get" class="sort-bar">
+        {% if active_category %}
+          <input type="hidden" name="category" value="{{ active_category.slug }}" />
+        {% endif %}
+        {% if query %}
+          <input type="hidden" name="q" value="{{ query }}" />
+        {% endif %}
+        <label for="sort-select" style="font-size:0.86rem;color:var(--text-muted);font-weight:600;">Sort:</label>
+        <select id="sort-select" name="sort" class="sort-select" onchange="this.form.submit()">
+          <option value="featured" {% if sort == 'featured' %}selected{% endif %}>Featured</option>
+          <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+        </select>
+      </form>
+    </div>
+
+    {% if query or active_category %}
+      <div class="section-head">
+        <h2>
+          {% if active_category %}{{ active_category.name }}{% else %}Search Results{% endif %}
+          {% if query %} for &ldquo;{{ query }}&rdquo;{% endif %}
+        </h2>
+        <span style="color:var(--text-muted);font-size:0.9rem;">{{ products|length }} item{{ products|length|pluralize }}</span>
+      </div>
+    {% else %}
+      <div class="section-head">
+        <h2>All Products</h2>
+        <span style="color:var(--text-muted);font-size:0.9rem;">{{ products|length }} item{{ products|length|pluralize }}</span>
+      </div>
+    {% endif %}
+
+    {% if products %}
+      <div class="product-grid">
+        {% for product in products %}
+          {% include 'store/partials/product_card.html' with product=product %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h2>No matching products found</h2>
+        <p>Try clearing your search filter or exploring another category.</p>
+        <a href="{% url 'store:home' %}" class="btn btn-dark">Reset Filters</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

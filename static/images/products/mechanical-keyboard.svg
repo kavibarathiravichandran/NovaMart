@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" fill="none">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="400" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EFF1F5"/>
+      <stop offset="100%" stop-color="#DFE3EC"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="320" rx="20" fill="url(#bg3)"/>
+  <rect x="64" y="106" width="272" height="122" rx="16" fill="#27272A"/>
+  <rect x="74" y="116" width="252" height="102" rx="10" fill="#18181B"/>
+  <rect x="82" y="124" width="24" height="18" rx="4" fill="#C2410C"/>
+  <rect x="110" y="124" width="24" height="18" rx="4" fill="#E4E4E7"/>
+  <rect x="138" y="124" width="24" height="18" rx="4" fill="#E4E4E7"/>
+  <rect x="166" y="124" width="24" height="18" rx="4" fill="#E4E4E7"/>
+  <rect x="194" y="124" width="24" height="18" rx="4" fill="#E4E4E7"/>
+  <rect x="222" y="124" width="24" height="18" rx="4" fill="#E4E4E7"/>
+  <rect x="250" y="124" width="24" height="18" rx="4" fill="#E4E4E7"/>
+  <rect x="278" y="124" width="40" height="18" rx="4" fill="#A1A1AA"/>
+  <rect x="82" y="146" width="32" height="18" rx="4" fill="#A1A1AA"/>
+  <rect x="118" y="146" width="24" height="18" rx="4" fill="#E4E4E7"/>
+  <rect x="146" y="146" width="24" height="18" rx="4" fill="#E4E4E7"/>
+  <rect x="174" y="146" width="24" height="18" rx="4" fill="#E4E4E7"/>
+  <rect x="202" y="146" width="24" height="18" rx="4" fill="#E4E4E7"/>
+  <rect x="230" y="146" width="24" height="18" rx="4" fill="#E4E4E7"/>
+  <rect x="258" y="146" width="24" height="18" rx="4" fill="#E4E4E7"/>
+  <rect x="286" y="146" width="32" height="18" rx="4" fill="#C2410C"/>
+  <rect x="82" y="168" width="40" height="18" rx="4" fill="#A1A1AA"/>
+  <rect x="126" y="168" width="24" height="18" rx="4" fill="#E4E4E7"/>
+  <rect x="154" y="168" width="24" height="18" rx="4" fill="#E4E4E7"/>
+  <rect x="182" y="168" width="24" height="18" rx="4" fill="#E4E4E7"/>
+  <rect x="210" y="168" width="24" height="18" rx="4" fill="#E4E4E7"/>
+  <rect x="238" y="168" width="24" height="18" rx="4" fill="#E4E4E7"/>
+  <rect x="266" y="168" width="52" height="18" rx="4" fill="#A1A1AA"/>
+  <rect x="82" y="190" width="32" height="18" rx="4" fill="#A1A1AA"/>
+  <rect x="118" y="190" width="24" height="18" rx="4" fill="#A1A1AA"/>
+  <rect x="146" y="190" width="108" height="18" rx="4" fill="#E4E4E7"/>
+  <rect x="258" y="190" width="28" height="18" rx="4" fill="#A1A1AA"/>
+  <rect x="290" y="190" width="28" height="18" rx="4" fill="#A1A1AA"/>
+</svg>

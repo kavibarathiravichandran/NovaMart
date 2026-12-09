@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account — NovaMart{% endblock %}
+{% block page_id %}register{% endblock %}
+
+{% block content %}
+  <div class="auth-wrap panel">
+    <h2 style="margin:0 0 6px;">Create your account</h2>
+    <p style="margin:0 0 22px;color:var(--text-muted);font-size:0.92rem;">
+      Track orders, save your details, and breeze through checkout.
+    </p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom:16px;">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.first_name.id_for_label }}">First name</label>
+          {{ form.first_name }}
+          {{ form.first_name.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.last_name.id_for_label }}">Last name</label>
+          {{ form.last_name }}
+          {{ form.last_name.errors }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+        {{ form.username.errors }}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.email.id_for_label }}">Email</label>
+        {{ form.email }}
+        {{ form.email.errors }}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.password1.id_for_label }}">Password</label>
+        {{ form.password1 }}
+        {{ form.password1.errors }}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.password2.id_for_label }}">Confirm password</label>
+        {{ form.password2 }}
+        {{ form.password2.errors }}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block">Create Account</button>
+    </form>
+
+    <p style="margin:18px 0 0;text-align:center;font-size:0.9rem;color:var(--text-muted);">
+      Already have an account?
+      <a href="{% url 'store:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" style="color:var(--accent);font-weight:600;">Sign in</a>
+    </p>
+  </div>
+{% endblock %}

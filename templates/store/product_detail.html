@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} — NovaMart{% endblock %}
+{% block page_id %}product-detail{% endblock %}
+
+{% block content %}
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'store:home' %}">Shop</a>
+    <span>/</span>
+    <a href="{% url 'store:home' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
+    <span>/</span>
+    <span style="color:var(--text);font-weight:600;">{{ product.name }}</span>
+  </nav>
+
+  <section class="detail-grid">
+    <div class="detail-media">
+      <img src="{{ product.display_image_url }}" alt="{{ product.name }}" />
+    </div>
+
+    <div class="detail-info">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="product-category">{{ product.category.name }}</span>
+        {% if product.badge %}
+          <span class="pill" style="padding:3px 10px;font-size:0.76rem;">{{ product.badge }}</span>
+        {% endif %}
+        {% if product.stock == 0 %}
+          <span class="stock-tag out-stock">Out of stock</span>
+        {% elif product.stock <= 5 %}
+          <span class="stock-tag low-stock">Only {{ product.stock }} left in stock</span>
+        {% else %}
+          <span class="stock-tag in-stock">{{ product.stock }} available</span>
+        {% endif %}
+      </div>
+
+      <h1>{{ product.name }}</h1>
+      <div class="detail-sku">SKU: {{ product.sku }}</div>
+
+      <div class="detail-price-row">
+        <span class="detail-price">${{ product.price }}</span>
+        {% if product.compare_at_price %}
+          <span class="price-compare" style="font-size:1.05rem;">${{ product.compare_at_price }}</span>
+          {% if product.discount_percent %}
+            <span class="discount-pill">Save {{ product.discount_percent }}%</span>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      <p class="detail-description">{{ product.description }}</p>
+
+      {% if product.highlights %}
+        <ul class="highlights-list">
+          {% for item in product.highlights %}
+            <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <form action="{% url 'store:api_cart_add' %}" method="post" class="detail-purchase-form js-add-to-cart-form">
+        {% csrf_token %}
+        <input type="hidden" name="product_id" value="{{ product.id }}" />
+
+        <div class="qty-stepper">
+          <button type="button" class="js-detail-qty-dec" aria-label="Decrease quantity">&minus;</button>
+          <input
+            type="number"
+            name="quantity"
+            value="1"
+            min="1"
+            max="{{ product.stock|default:1 }}"
+            aria-label="Quantity"
+          />
+          <button type="button" class="js-detail-qty-inc" aria-label="Increase quantity">+</button>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary btn-lg"
+          style="flex:1;min-width:180px;"
+          {% if not product.in_stock %}disabled{% endif %}
+        >
+          {% if product.in_stock %}Add to Cart{% else %}Currently Out of Stock{% endif %}
+        </button>
+      </form>
+    </div>
+  </section>
+
+  {% if related_products %}
+    <section>
+      <div class="section-head">
+        <h2>More in {{ product.category.name }}</h2>
+        <a href="{% url 'store:home' %}?category={{ product.category.slug }}" class="nav-link">View all &rarr;</a>
+      </div>
+      <div class="product-grid">
+        {% for item in related_products %}
+          {% include 'store/partials/product_card.html' with product=item %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

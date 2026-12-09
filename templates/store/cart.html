@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Shopping Cart — NovaMart{% endblock %}
+{% block page_id %}cart{% endblock %}
+
+{% block content %}
+  <div class="section-head" style="margin-bottom:24px;">
+    <h2>Shopping Cart ({{ cart_summary.item_count }})</h2>
+    <a href="{% url 'store:home' %}" class="btn btn-outline btn-sm">&larr; Continue Shopping</a>
+  </div>
+
+  {% if cart_summary.items %}
+    <div class="two-col-layout">
+      <div class="panel" id="cart-page-items">
+        {% for item in cart_summary.items %}
+          <div class="cart-row">
+            <a href="{{ item.product.get_absolute_url }}">
+              <img src="{{ item.product.display_image_url }}" alt="{{ item.product.name }}" class="cart-row-img" />
+            </a>
+
+            <div>
+              <span class="product-category">{{ item.product.category.name }}</span>
+              <h3 style="margin:2px 0 4px;font-size:1.02rem;">
+                <a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+              </h3>
+              <div style="color:var(--text-muted);font-size:0.86rem;">
+                ${{ item.product.price }} each &bull; {{ item.product.stock }} in stock
+              </div>
+            </div>
+
+            <div class="cart-row-actions">
+              <div class="qty-stepper">
+                <button
+                  type="button"
+                  class="js-cart-page-qty"
+                  data-id="{{ item.product.id }}"
+                  data-qty="{{ item.quantity|add:'-1' }}"
+                  aria-label="Decrease quantity"
+                >&minus;</button>
+                <input type="text" value="{{ item.quantity }}" readonly aria-label="Quantity" />
+                <button
+                  type="button"
+                  class="js-cart-page-qty"
+                  data-id="{{ item.product.id }}"
+                  data-qty="{{ item.quantity|add:'1' }}"
+                  {% if item.quantity >= item.product.stock %}disabled{% endif %}
+                  aria-label="Increase quantity"
+                >+</button>
+              </div>
+
+              <div style="min-width:74px;text-align:right;font-weight:700;">
+                ${{ item.line_total }}
+              </div>
+
+              <form action="{% url 'store:api_cart_remove' %}" method="post" class="inline-form">
+                {% csrf_token %}
+                <input type="hidden" name="product_id" value="{{ item.product.id }}" />
+                <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--danger);">Remove</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <aside class="panel panel-sticky">
+        <h3 style="margin:0 0 16px;">Order Summary</h3>
+
+        <div class="shipping-banner">
+          {% if cart_summary.free_shipping_remaining > 0 %}
+            Add <strong>${{ cart_summary.free_shipping_remaining }}</strong> more to qualify for free standard shipping.
+          {% else %}
+            You unlocked <strong>free standard shipping</strong>!
+          {% endif %}
+        </div>
+
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <strong>${{ cart_summary.subtotal }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <strong>{% if cart_summary.shipping == 0 %}Free{% else %}${{ cart_summary.shipping }}{% endif %}</strong>
+        </div>
+        <div class="summary-total">
+          <span>Estimated Total</span>
+          <span>${{ cart_summary.total }}</span>
+        </div>
+
+        <div style="margin-top:20px;display:grid;gap:10px;">
+          <a href="{% url 'store:checkout' %}" class="btn btn-primary btn-lg btn-block">
+            Proceed to Checkout
+          </a>
+          {% if not user.is_authenticated %}
+            <p style="margin:0;font-size:0.82rem;color:var(--text-muted);text-align:center;">
+              You&rsquo;ll sign in or register at the next step to save your order.
+            </p>
+          {% endif %}
+        </div>
+      </aside>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2>Your shopping cart is empty</h2>
+      <p>Explore our catalog and add items to your cart when you&rsquo;re ready.</p>
+      <a href="{% url 'store:home' %}" class="btn btn-primary btn-lg">Start Shopping</a>
+    </div>
+  {% endif %}
+{% endblock %}

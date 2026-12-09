@@ -1,0 +1,104 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}NovaMart — Curated Everyday Goods{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+</head>
+<body data-page="{% block page_id %}{% endblock %}">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{% url 'store:home' %}" class="brand">
+        <span class="brand-mark">N</span>
+        <span>NovaMart<span class="brand-dot">.</span></span>
+      </a>
+
+      <form class="header-search" action="{% url 'store:home' %}" method="get" role="search">
+        <input
+          type="search"
+          name="q"
+          value="{{ query|default:'' }}"
+          placeholder="Search headphones, keyboards, gear..."
+          aria-label="Search products"
+        />
+        {% if active_category %}
+          <input type="hidden" name="category" value="{{ active_category.slug }}" />
+        {% endif %}
+        <button type="submit">Search</button>
+      </form>
+
+      <nav class="header-actions" aria-label="Account and Cart">
+        <a href="{% url 'store:home' %}" class="nav-link">Shop</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'store:order_list' %}" class="nav-link">Orders</a>
+          <form action="{% url 'store:logout' %}" method="post" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="nav-link btn-link-reset">
+              Sign out ({{ user.username }})
+            </button>
+          </form>
+        {% else %}
+          <a href="{% url 'store:login' %}" class="nav-link">Sign in</a>
+          <a href="{% url 'store:register' %}" class="nav-link">Register</a>
+        {% endif %}
+        <button type="button" id="open-cart-drawer" class="cart-trigger" aria-label="Open shopping cart">
+          <span>Cart</span>
+          <span class="cart-badge" id="header-cart-count">{{ cart_item_count }}</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      {% if messages %}
+        <div class="messages-stack">
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}" role="status">
+              <span>{{ message }}</span>
+              <button type="button" class="alert-close" onclick="this.parentElement.remove()" aria-label="Dismiss">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>NovaMart</strong> &mdash; Curated tech, workspace &amp; everyday essentials.
+      </div>
+      <div style="display:flex;gap:18px;">
+        <a href="{% url 'store:home' %}">Catalog</a>
+        <a href="{% url 'store:cart_detail' %}">Shopping Cart</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'store:order_list' %}">My Orders</a>
+        {% else %}
+          <a href="{% url 'store:login' %}">Sign In</a>
+        {% endif %}
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-over Cart Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="cart-drawer" class="cart-drawer" aria-hidden="true" aria-label="Shopping cart">
+    <div class="drawer-header">
+      <h2>Your Cart</h2>
+      <button type="button" id="close-cart-drawer" class="btn btn-ghost btn-sm" aria-label="Close cart">&times; Close</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+    <div id="drawer-footer" class="drawer-footer"></div>
+  </aside>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

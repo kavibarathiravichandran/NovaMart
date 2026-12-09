@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Order {{ order.order_number }} — NovaMart{% endblock %}
+{% block page_id %}order-detail{% endblock %}
+
+{% block content %}
+  <div class="section-head" style="margin-bottom:24px;">
+    <div>
+      <span class="product-category">Order Confirmation</span>
+      <h2 style="margin-top:4px;">{{ order.order_number }}</h2>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+      <a href="{% url 'store:order_list' %}" class="btn btn-outline btn-sm">All Orders</a>
+    </div>
+  </div>
+
+  <div class="two-col-layout">
+    <div class="panel">
+      <h3 style="margin:0 0 16px;">Items Ordered</h3>
+      {% for item in order.items.all %}
+        <div class="cart-row">
+          {% if item.product %}
+            <img src="{{ item.product.display_image_url }}" alt="{{ item.product_name }}" class="cart-row-img" />
+          {% else %}
+            <div class="cart-row-img"></div>
+          {% endif %}
+          <div>
+            <div style="font-weight:700;">
+              {% if item.product %}
+                <a href="{{ item.product.get_absolute_url }}">{{ item.product_name }}</a>
+              {% else %}
+                {{ item.product_name }}
+              {% endif %}
+            </div>
+            <div style="font-size:0.86rem;color:var(--text-muted);">
+              Quantity: {{ item.quantity }} &times; ${{ item.unit_price }}
+            </div>
+          </div>
+          <strong>${{ item.line_total }}</strong>
+        </div>
+      {% endfor %}
+    </div>
+
+    <aside class="panel">
+      <h3 style="margin:0 0 14px;">Delivery &amp; Payment</h3>
+      <p style="margin:0 0 6px;font-weight:600;">{{ order.full_name }}</p>
+      <p style="margin:0 0 4px;color:var(--text-muted);font-size:0.92rem;">{{ order.address }}</p>
+      <p style="margin:0 0 4px;color:var(--text-muted);font-size:0.92rem;">{{ order.city }}, {{ order.postal_code }}</p>
+      <p style="margin:0 0 14px;color:var(--text-muted);font-size:0.92rem;">{{ order.country }} &bull; {{ order.phone }}</p>
+
+      <div class="summary-row">
+        <span>Payment Method</span>
+        <strong>{{ order.get_payment_method_display }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <strong>${{ order.subtotal_amount }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Shipping</span>
+        <strong>{% if order.shipping_amount == 0 %}Free{% else %}${{ order.shipping_amount }}{% endif %}</strong>
+      </div>
+      <div class="summary-total">
+        <span>Total Paid</span>
+        <span>${{ order.total_amount }}</span>
+      </div>
+
+      <a href="{% url 'store:home' %}" class="btn btn-dark btn-block" style="margin-top:20px;">
+        Continue Shopping
+      </a>
+    </aside>
+  </div>
+{% endblock %}
